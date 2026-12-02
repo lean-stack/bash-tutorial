@@ -36,21 +36,23 @@ Checks are **state-based** (they inspect files and the current directory, not th
 
 ## Adding a lesson
 
-Add five functions with the next number. They're discovered automatically:
+Add six functions with the next number (no gaps). They're discovered automatically:
 
 ```bash
-lesson_4_name()  { echo "wildcards"; }
-lesson_4_setup() { ...create files; make sure the check FAILS initially... }
-lesson_4_task()  { echo "Task: ..."; }
-lesson_4_hint()  { echo "..."; }
-lesson_4_check() { [ some condition ]; }   # return 0 = solved
+lesson_5_name()     { echo "copying"; }   # one lowercase word, shown in the prompt
+lesson_5_setup()    { ...create files; make sure the check FAILS initially... }
+lesson_5_task()     { echo "Task: ..."; }
+lesson_5_hint()     { echo "..."; }
+lesson_5_solution() { echo "cp a.txt b.txt"; }   # runs from the sandbox root
+lesson_5_check()    { [ some condition ]; }      # return 0 = solved
 ```
 
 Rules of thumb:
 - Use `$SANDBOX` for all paths.
 - `setup` must make `check` fail at the start (remove leftover results), or the lesson completes instantly.
-- Keep it Bash 3.2 compatible (no associative arrays, `mapfile`, `${var,,}`), so it also runs on macOS's default bash.
-- Strip whitespace from `wc` output (`| tr -d ' '`): BSD `wc` pads numbers.
+- `setup` must be idempotent: `retry` and `lesson N` run it again.
+- Run `bash test.sh` afterwards: it checks setup → check fails → solution → check passes for every lesson.
+- Target is Bash 4.4+ on Linux with GNU coreutils.
 
 ## Safety
 

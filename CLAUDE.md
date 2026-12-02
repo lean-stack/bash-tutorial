@@ -74,7 +74,7 @@ Rules:
 1. ✅ navigation: `pwd`, `ls`, `cd`
 2. ✅ files: `mkdir`, `echo >`, `>>`
 3. ✅ pipes: `grep`, `wc`, `|`, `>`
-4. ⬜ reading files: `cat`, `head`, `tail`, `less`
+4. ✅ reading files: `cat`, `head`, `tail`, `less`
 5. ⬜ copy/move/delete: `cp`, `mv`, `rm`, `rmdir`
 6. ⬜ wildcards and globbing: `*`, `?`, `[...]`, brace expansion
 7. ⬜ more filters: `sort`, `uniq`, `cut`, `tr`

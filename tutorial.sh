@@ -117,6 +117,45 @@ lesson_3_check() {
   [ "$(tr -d ' \t\n' < "$f")" = "$(grep -c ERROR "$SANDBOX/logs/app.log")" ]
 }
 
+# ---- Lesson 4: reading files ------------------------------------------------
+lesson_4_name()  { echo "reading"; }
+lesson_4_setup() {
+  local f="$SANDBOX/books/journal.txt" i
+  local -a weather=(sunny rainy cloudy windy foggy) \
+           activity=("learned about pipes" "fixed a bug" "read a book" "went hiking" "wrote a script" "cleaned the desk" "met a friend")
+  mkdir -p "$SANDBOX/books"
+  rm -f "$SANDBOX/excerpt.txt"
+  : > "$f"
+  for ((i = 1; i <= 60; i++)); do
+    printf 'Day %02d: %s, %s\n' "$i" "${weather[i % 5]}" "${activity[i * 3 % 7]}" >> "$f"
+  done
+}
+lesson_4_task() {
+  echo "Four ways to read the file ${c_bold}books/journal.txt${c_reset}:"
+  echo "  cat books/journal.txt         print the whole file"
+  echo "  head -n 5 books/journal.txt   print the first 5 lines (default: 10)"
+  echo "  tail -n 5 books/journal.txt   print the last 5 lines (default: 10)"
+  echo "  less books/journal.txt        scroll with arrows/space, '/word' searches, q quits"
+  echo
+  echo "${c_bold}Task:${c_reset} create the file ${c_bold}excerpt.txt${c_reset} in the sandbox root. It must contain"
+  echo "the ${c_bold}first 3 lines${c_reset} of the journal, followed by its ${c_bold}last 3 lines${c_reset} (6 lines in total)."
+}
+lesson_4_hint() {
+  echo "Use head and tail with '-n 3'. Write the first part with '>' and"
+  echo "append the second part with '>>'. Check your result with 'cat excerpt.txt'."
+}
+lesson_4_solution() {
+  cat <<'EOF'
+head -n 3 books/journal.txt > excerpt.txt
+tail -n 3 books/journal.txt >> excerpt.txt
+EOF
+}
+lesson_4_check() {
+  local f="$SANDBOX/excerpt.txt" j="$SANDBOX/books/journal.txt"
+  [ -f "$f" ] && [ -f "$j" ] || return 1
+  [ "$(cat "$f")" = "$(head -n 3 "$j"; tail -n 3 "$j")" ]
+}
+
 # =============================================================================
 # ENGINE: runs inside the learner's interactive shell
 # =============================================================================
