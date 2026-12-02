@@ -39,8 +39,12 @@ for ((i = 1; i <= total; i++)); do
     lesson_"${i}"_setup >/dev/null 2>&1 || exit 4
     lesson_"${i}"_check 2>/dev/null && exit 5
     eval "$(lesson_"${i}"_solution)" >/dev/null 2>&1
-    lesson_"${i}"_check 2>/dev/null || exit 6
-    exit 0
+    # Some lessons (processes) settle asynchronously: retry for up to 2 seconds.
+    for ((try = 0; try < 20; try++)); do
+      lesson_"${i}"_check 2>/dev/null && exit 0
+      sleep 0.1
+    done
+    exit 6
   )
   case $? in
     0) echo "ok    lesson $i: $name" ;;

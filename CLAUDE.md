@@ -75,15 +75,15 @@ Rules:
 2. ✅ files: `mkdir`, `echo >`, `>>`
 3. ✅ pipes: `grep`, `wc`, `|`, `>`
 4. ✅ reading files: `cat`, `head`, `tail`, `less`
-5. ⬜ copy/move/delete: `cp`, `mv`, `rm`, `rmdir`
-6. ⬜ wildcards and globbing: `*`, `?`, `[...]`, brace expansion
-7. ⬜ more filters: `sort`, `uniq`, `cut`, `tr`
-8. ⬜ `find` and `xargs`
-9. ⬜ permissions: `ls -l`, `chmod`, executable files
-10. ⬜ variables, quoting, `$(...)`
-11. ⬜ processes: `ps`, `&`, `jobs`, `kill`
-12. ⬜ first script: shebang, `$1`, `if`, `for`, `chmod +x`
-13. ⬜ boss level: a task that combines several topics
+5. ✅ copy/move/delete: `cp`, `mv`, `rm`, `rmdir`
+6. ✅ wildcards and globbing: `*`, `?`, `[...]`, brace expansion
+7. ✅ more filters: `sort`, `uniq`, `cut`, `tr`
+8. ✅ `find` and `xargs`
+9. ✅ permissions: `ls -l`, `chmod`, executable files
+10. ✅ variables, quoting, `$(...)`
+11. ✅ processes: `ps`, `&`, `jobs`, `kill`
+12. ✅ first script: shebang, `$1`, `if`, `for`, `chmod +x`
+13. ✅ boss level: a task that combines several topics
 
 Update the status here when a lesson is added.
 

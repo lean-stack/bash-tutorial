@@ -156,6 +156,393 @@ lesson_4_check() {
   [ "$(cat "$f")" = "$(head -n 3 "$j"; tail -n 3 "$j")" ]
 }
 
+# ---- Lesson 5: copy, move, delete -------------------------------------------
+lesson_5_name()  { echo "copying"; }
+lesson_5_setup() {
+  local i
+  rm -rf "$SANDBOX/inbox" "$SANDBOX/archive" "$SANDBOX/pictures"
+  mkdir -p "$SANDBOX/inbox/tmp" "$SANDBOX/archive"
+  for ((i = 1; i <= 5; i++)); do
+    printf 'Quarter %d: revenue up %d%%\n' "$i" $((i * 4 + 3))
+  done > "$SANDBOX/inbox/report.txt"
+  echo "(pretend this is a picture)" > "$SANDBOX/inbox/photo.jpg"
+  echo "nothing important here" > "$SANDBOX/inbox/old-notes.txt"
+}
+lesson_5_task() {
+  echo "  cp SOURCE TARGET   copy a file"
+  echo "  mv SOURCE TARGET   move (or rename) a file or folder"
+  echo "  rm FILE            delete a file (there is no trash can!)"
+  echo "  rmdir FOLDER       delete an EMPTY folder"
+  echo
+  echo "${c_bold}Task:${c_reset} tidy up the ${c_bold}inbox${c_reset} folder:"
+  echo "  1. copy ${c_bold}inbox/report.txt${c_reset} to ${c_bold}archive/report-backup.txt${c_reset}"
+  echo "  2. create a folder ${c_bold}pictures${c_reset} and move ${c_bold}inbox/photo.jpg${c_reset} into it"
+  echo "  3. delete ${c_bold}inbox/old-notes.txt${c_reset}"
+  echo "  4. delete the empty folder ${c_bold}inbox/tmp${c_reset}"
+}
+lesson_5_hint() {
+  echo "If the target of mv is a folder, the file keeps its name: 'mv inbox/photo.jpg pictures/'."
+  echo "Use 'ls inbox archive pictures' to see what is left to do."
+}
+lesson_5_solution() {
+  cat <<'EOF'
+cp inbox/report.txt archive/report-backup.txt
+mkdir pictures
+mv inbox/photo.jpg pictures/
+rm inbox/old-notes.txt
+rmdir inbox/tmp
+EOF
+}
+lesson_5_check() {
+  local s=$SANDBOX
+  [ -f "$s/inbox/report.txt" ] && [ -f "$s/archive/report-backup.txt" ] &&
+    [ "$(cat "$s/inbox/report.txt")" = "$(cat "$s/archive/report-backup.txt")" ] &&
+    [ -f "$s/pictures/photo.jpg" ] && [ ! -e "$s/inbox/photo.jpg" ] &&
+    [ ! -e "$s/inbox/old-notes.txt" ] && [ ! -e "$s/inbox/tmp" ]
+}
+
+# ---- Lesson 6: wildcards and globbing ---------------------------------------
+__tut_l6_jpgs() { local i; for ((i = 1001; i <= 1015; i++)); do echo "IMG_$i.jpg"; done; }
+lesson_6_name()  { echo "wildcards"; }
+lesson_6_setup() {
+  local p="$SANDBOX/photos" f i
+  rm -rf "$p" "$SANDBOX/trip"
+  mkdir -p "$p"
+  for f in $(__tut_l6_jpgs); do echo "jpg data" > "$p/$f"; done
+  for ((i = 1; i <= 4; i++)); do echo "png data" > "$p/screenshot_$i.png"; done
+  for ((i = 1; i <= 12; i++)); do echo "draft $i" > "$p/draft$i.txt"; done
+}
+lesson_6_task() {
+  echo "The shell expands patterns into matching file names before running a command:"
+  echo "  *          any text:             ls photos/*.jpg"
+  echo "  ?          exactly one character: ls photos/draft?.txt"
+  echo "  [...]      one of these characters: ls photos/IMG_100[1-3].jpg"
+  echo "  {a,b}      brace expansion, no files needed: echo day{1..3} gives day1 day2 day3"
+  echo
+  echo "${c_bold}Task:${c_reset} in the ${c_bold}photos${c_reset} folder:"
+  echo "  1. create ${c_bold}photos/jpg${c_reset} and move ${c_bold}all .jpg files${c_reset} into it (the .png files stay)"
+  echo "  2. delete ${c_bold}draft1.txt to draft9.txt${c_reset}, but keep draft10.txt and up"
+  echo "  3. create the folders ${c_bold}trip/day1${c_reset} to ${c_bold}trip/day7${c_reset} with ONE short mkdir command"
+}
+lesson_6_hint() {
+  echo "'mv photos/*.jpg photos/jpg/' moves all jpgs at once. 'draft?.txt' matches only one"
+  echo "character after 'draft'. 'mkdir -p trip/day{1..7}' creates parent and children."
+}
+lesson_6_solution() {
+  cat <<'EOF'
+mkdir photos/jpg
+mv photos/*.jpg photos/jpg/
+rm photos/draft?.txt
+mkdir -p trip/day{1..7}
+EOF
+}
+lesson_6_check() {
+  local p="$SANDBOX/photos" f i
+  for f in $(__tut_l6_jpgs); do
+    [ -f "$p/jpg/$f" ] && [ ! -e "$p/$f" ] || return 1
+  done
+  for ((i = 1; i <= 4; i++)); do [ -f "$p/screenshot_$i.png" ] || return 1; done
+  for ((i = 1; i <= 9; i++)); do [ ! -e "$p/draft$i.txt" ] || return 1; done
+  for ((i = 10; i <= 12; i++)); do [ -f "$p/draft$i.txt" ] || return 1; done
+  for ((i = 1; i <= 7; i++)); do [ -d "$SANDBOX/trip/day$i" ] || return 1; done
+}
+
+# ---- Lesson 7: more filters -------------------------------------------------
+lesson_7_name()  { echo "filters"; }
+lesson_7_setup() {
+  local i
+  local -a customers=(alice bob carol dave erin) products=(banana apple mango kiwi cherry plum)
+  mkdir -p "$SANDBOX/data"
+  rm -f "$SANDBOX/products.txt"
+  for ((i = 1; i <= 40; i++)); do
+    printf '%d,%s,%s,%d\n' $((1000 + i)) "${customers[i * 3 % 5]}" "${products[i * 7 % 11 % 6]}" $((i % 4 + 1))
+  done > "$SANDBOX/data/orders.csv"
+}
+lesson_7_task() {
+  echo "${c_bold}data/orders.csv${c_reset} has one order per line: id,customer,product,quantity"
+  echo "  cut -d, -f3 FILE   take field 3, with ',' as the separator"
+  echo "  sort               sort lines alphabetically (sort -n: by number)"
+  echo "  uniq               drop repeated lines, but only if they are next to each other"
+  echo "  tr a-z A-Z         translate characters, here: lowercase to uppercase"
+  echo
+  echo "${c_bold}Task:${c_reset} write every product name ${c_bold}once${c_reset}, ${c_bold}sorted alphabetically${c_reset} and in"
+  echo "${c_bold}UPPERCASE${c_reset}, one per line, into ${c_bold}products.txt${c_reset} in the sandbox root."
+}
+lesson_7_hint() {
+  echo "Build a pipe step by step and look at the output each time: start with"
+  echo "'cut -d, -f3 data/orders.csv', then add '| sort', then '| uniq', and so on."
+}
+lesson_7_solution() { echo "cut -d, -f3 data/orders.csv | sort | uniq | tr a-z A-Z > products.txt"; }
+lesson_7_check() {
+  local f="$SANDBOX/products.txt"
+  [ -f "$f" ] || return 1
+  [ "$(cat "$f")" = "$(cut -d, -f3 "$SANDBOX/data/orders.csv" | sort -u | tr '[:lower:]' '[:upper:]')" ]
+}
+
+# ---- Lesson 8: find and xargs -----------------------------------------------
+__tut_l8_md()   { printf '%s\n' project/README.md project/docs/guide.md project/docs/api/reference.md project/tests/notes.md; }
+__tut_l8_logs() { printf '%s\n' project/src/app.log project/src/lib/debug.log project/build/build.log project/tests/test.log project/.cache/old.log; }
+__tut_l8_rest() { printf '%s\n' project/src/main.sh project/src/lib/util.sh project/build/output.txt; }
+lesson_8_name()  { echo "find"; }
+lesson_8_setup() {
+  local f
+  rm -rf "$SANDBOX/project"
+  rm -f "$SANDBOX/md-files.txt"
+  for f in $(__tut_l8_md; __tut_l8_logs; __tut_l8_rest); do
+    mkdir -p "$SANDBOX/$(dirname "$f")"
+    echo "content of $(basename "$f")" > "$SANDBOX/$f"
+  done
+}
+lesson_8_task() {
+  echo "${c_bold}find${c_reset} searches a folder and all its subfolders (also hidden ones):"
+  echo '  find project -name "*.md"     quote the pattern, so find gets the *, not the shell'
+  echo '  find project -type d          only folders'
+  echo "${c_bold}xargs${c_reset} turns lines of input into arguments for a command:"
+  echo '  find project -name "*.tmp" | xargs rm'
+  echo
+  echo "${c_bold}Task:${c_reset} run these from the sandbox root:"
+  echo "  1. write the paths of all ${c_bold}.md${c_reset} files in project into ${c_bold}md-files.txt${c_reset}"
+  echo "  2. delete ${c_bold}all .log files${c_reset} anywhere in project, using find and xargs"
+}
+lesson_8_hint() {
+  echo "Look first: 'find project' lists everything. Then filter with -name. Run the"
+  echo "find for .log files without xargs first, to see what would be deleted."
+}
+lesson_8_solution() {
+  cat <<'EOF'
+find project -name "*.md" > md-files.txt
+find project -name "*.log" | xargs rm
+EOF
+}
+lesson_8_check() {
+  local f="$SANDBOX/md-files.txt" line
+  [ -f "$f" ] || return 1
+  [ -z "$(find "$SANDBOX/project" -name '*.log' 2>/dev/null)" ] || return 1
+  for line in $(__tut_l8_md; __tut_l8_rest); do [ -f "$SANDBOX/$line" ] || return 1; done
+  # Accept "project/x.md", "./project/x.md" and absolute paths.
+  [ "$(while IFS= read -r line; do
+         line=${line#"$SANDBOX"/}; line=${line#"$(cd "$SANDBOX" && pwd -P)"/}; echo "${line#./}"
+       done < "$f" | sort)" = "$(__tut_l8_md | sort)" ]
+}
+
+# ---- Lesson 9: permissions --------------------------------------------------
+lesson_9_name()  { echo "permissions"; }
+lesson_9_setup() {
+  mkdir -p "$SANDBOX/scripts"
+  rm -f "$SANDBOX/scripts/hello.log"
+  cat > "$SANDBOX/scripts/hello.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "Hello from a script!"
+date >> "$(dirname "$0")/hello.log"
+EOF
+  echo "my diary password: correct-horse-battery" > "$SANDBOX/secret.txt"
+  chmod 644 "$SANDBOX/scripts/hello.sh" "$SANDBOX/secret.txt"
+}
+lesson_9_task() {
+  echo "'ls -l' shows permissions like ${c_bold}-rw-r--r--${c_reset}: r(ead) w(rite) x(ecute),"
+  echo "three times: for you (the owner), your group, and everybody else."
+  echo "  chmod +x FILE   make a file executable, then run it with ./FILE"
+  echo "  chmod 600 FILE  numbers: r=4 w=2 x=1, so 6=rw for you, 0=nothing for group and others"
+  echo
+  echo "${c_bold}Task:${c_reset}"
+  echo "  1. make ${c_bold}scripts/hello.sh${c_reset} executable and run it as ${c_bold}./scripts/hello.sh${c_reset}"
+  echo "  2. make ${c_bold}secret.txt${c_reset} readable and writable ${c_bold}only by you${c_reset} (mode 600)"
+}
+lesson_9_hint() {
+  echo "Try './scripts/hello.sh' before chmod: you get 'Permission denied'."
+  echo "After each chmod, look at 'ls -l scripts secret.txt' to see the change."
+}
+lesson_9_solution() {
+  cat <<'EOF'
+chmod +x scripts/hello.sh
+./scripts/hello.sh
+chmod 600 secret.txt
+EOF
+}
+lesson_9_check() {
+  [ -x "$SANDBOX/scripts/hello.sh" ] && [ -s "$SANDBOX/scripts/hello.log" ] &&
+    [ "$(stat -c %a "$SANDBOX/secret.txt")" = "600" ]
+}
+
+# ---- Lesson 10: variables, quoting, $(...) ----------------------------------
+lesson_10_name()  { echo "variables"; }
+lesson_10_setup() { rm -f "$SANDBOX/greeting.txt"; }
+lesson_10_task() {
+  echo '  name="Ada Lovelace"   set a variable (no spaces around =, quotes because of the space)'
+  echo '  echo "$name"          use it: $ gets the value'
+  echo '  echo "$(date +%A)"    $(...) inserts the output of a command, here the weekday'
+  echo "Double quotes \"...\" expand \$ inside, single quotes '...' keep it literally."
+  echo
+  echo "${c_bold}Task:${c_reset}"
+  echo "  1. set the variable ${c_bold}name${c_reset} to a first AND last name (so it contains a space)"
+  echo "  2. create ${c_bold}greeting.txt${c_reset} with exactly this line, using the variable and date:"
+  echo '       Hello, <your name>! Today is <weekday>.'
+}
+lesson_10_hint() {
+  echo "Compare echo 'Hi \$name' with echo \"Hi \$name\". The weekday comes from \$(date +%A)."
+}
+lesson_10_solution() {
+  cat <<'EOF'
+name="Ada Lovelace"
+echo "Hello, $name! Today is $(date +%A)." > greeting.txt
+EOF
+}
+lesson_10_check() {
+  local f="$SANDBOX/greeting.txt"
+  [ -f "$f" ] && [[ ${name:-} == *?" "?* ]] &&
+    [ "$(cat "$f")" = "Hello, $name! Today is $(date +%A)." ]
+}
+
+# ---- Lesson 11: processes ---------------------------------------------------
+lesson_11_name()  { echo "processes"; }
+lesson_11_setup() {
+  local p
+  # Stop a worker left over from an earlier attempt (only if it really is ours).
+  if read -r p 2>/dev/null < "$SANDBOX/worker.pid" && [[ $p =~ ^[0-9]+$ ]] &&
+     ps -p "$p" -o args= 2>/dev/null | grep -q 'worker\.sh'; then
+    kill "$p" 2>/dev/null
+  fi
+  rm -f "$SANDBOX/worker.pid"
+  cat > "$SANDBOX/worker.sh" <<'EOF'
+#!/usr/bin/env bash
+# A pretend server: runs until you stop it (gives up by itself after 10 minutes).
+cd "$(dirname "$0")" || exit 1
+echo $$ > worker.pid
+for ((i = 0; i < 600; i++)); do sleep 1; done
+rm -f worker.pid
+EOF
+  chmod +x "$SANDBOX/worker.sh"
+}
+lesson_11_task() {
+  echo "Every running program is a ${c_bold}process${c_reset} with a number, its PID."
+  echo "  ps -f         list your processes with their PIDs and full command lines"
+  echo "  COMMAND &     run a command in the background, so you can keep typing"
+  echo "  jobs          list this shell's background jobs ('jobs -l' adds PIDs)"
+  echo "  kill PID      stop a process ('kill %1' stops job number 1)"
+  echo
+  echo "${c_bold}worker.sh${c_reset} is a pretend server that runs until you stop it."
+  echo "${c_bold}Task:${c_reset} start ${c_bold}./worker.sh${c_reset} in the ${c_bold}background${c_reset}, find it with jobs and ps -f,"
+  echo "then stop it with ${c_bold}kill${c_reset}. Run ${c_bold}jobs${c_reset} once more to see that it is gone."
+}
+lesson_11_hint() {
+  echo "'./worker.sh &' prints the job number [1] and the PID. Then 'kill %1' or 'kill PID'."
+  echo "If you started it without &, Ctrl+C stops the foreground program."
+}
+lesson_11_solution() {
+  cat <<'EOF'
+./worker.sh &
+sleep 1
+jobs -l
+kill %1
+jobs
+EOF
+}
+lesson_11_check() {
+  local p
+  read -r p 2>/dev/null < "$SANDBOX/worker.pid" && [[ $p =~ ^[0-9]+$ ]] || return 1
+  ! kill -0 "$p" 2>/dev/null
+}
+
+# ---- Lesson 12: first script ------------------------------------------------
+lesson_12_name()  { echo "scripts"; }
+lesson_12_setup() { rm -f "$SANDBOX/greet.sh"; }
+lesson_12_task() {
+  echo "A script is a text file full of commands. The building blocks:"
+  echo '  #!/usr/bin/env bash        first line ("shebang"): which program runs the file'
+  echo '  $1                         the first argument: in ./greet.sh Ada, $1 is Ada'
+  echo '  if [ -z "$1" ]; then ... fi    -z is true if the text is empty'
+  echo '  for i in 1 2 3; do ... done    repeat for each value'
+  echo '  exit 1                     stop the script and report failure'
+  echo "Write the file with an editor, e.g. ${c_bold}nano greet.sh${c_reset} (Ctrl+O saves, Ctrl+X quits)."
+  echo
+  echo "${c_bold}Task:${c_reset} create an executable script ${c_bold}greet.sh${c_reset} in the sandbox root:"
+  echo '  ./greet.sh Ada   prints three greeting lines that contain the name, e.g. "Hello, Ada! (1)"'
+  echo '  ./greet.sh       (no name) prints a usage message and exits with status 1'
+}
+lesson_12_hint() {
+  echo "Test it as you go: './greet.sh Ada', then './greet.sh; echo \$?' shows the exit status."
+  echo "Don't forget 'chmod +x greet.sh'."
+}
+lesson_12_solution() {
+  cat <<'EOF'
+cat > greet.sh <<'SCRIPT'
+#!/usr/bin/env bash
+if [ -z "$1" ]; then
+  echo "Usage: ./greet.sh NAME"
+  exit 1
+fi
+for i in 1 2 3; do
+  echo "Hello, $1! ($i)"
+done
+SCRIPT
+chmod +x greet.sh
+EOF
+}
+lesson_12_check() {
+  local f="$SANDBOX/greet.sh" first out n
+  [ -f "$f" ] && [ -x "$f" ] || return 1
+  IFS= read -r first < "$f"
+  [[ $first == '#!'* ]] || return 1
+  for n in Ada Linus; do
+    out=$(cd "$SANDBOX" && timeout 2 ./greet.sh "$n" </dev/null 2>/dev/null) || return 1
+    [ "$(grep -c -- "$n" <<< "$out")" = 3 ] && [ "$(grep -c '' <<< "$out")" = 3 ] || return 1
+  done
+  ! (cd "$SANDBOX" && timeout 2 ./greet.sh </dev/null >/dev/null 2>&1)
+}
+
+# ---- Lesson 13: boss level --------------------------------------------------
+__tut_l13_expected() {
+  find "$SANDBOX/boss/logs" -name '*.log' -exec cat {} + | grep ERROR | cut -d' ' -f4 |
+    sort | uniq -c | sort -rn | head -n 3 | __tut_squeeze
+}
+__tut_squeeze() { sed 's/^[[:space:]]*//; s/[[:space:]]*$//; s/[[:space:]]\{1,\}/ /g'; }
+lesson_13_name()  { echo "boss"; }
+lesson_13_setup() {
+  local b="$SANDBOX/boss" f=0 n k month server user level msg
+  local -a users=(alice bob carol dave erin frank) \
+           culprits=(carol erin carol bob erin carol dave erin carol bob frank carol erin)
+  rm -rf "$b"
+  for month in 2026-10 2026-11; do
+    for server in web1 web2; do
+      mkdir -p "$b/logs/$month"
+      for ((n = 1; n <= 30; n++)); do
+        k=$((f * 30 + n))
+        if ((k % 4 == 1)); then level=ERROR; user=${culprits[k / 4 % 13]}; msg="request failed"
+        else level=INFO; user=${users[k % 6]}; msg="page viewed"; fi
+        printf '%s-%02d 1%d:%02d %s %s %s\n' "$month" $((n % 28 + 1)) $((k % 10)) $((k * 7 % 60)) \
+          "$level" "$user" "$msg"
+      done > "$b/logs/$month/$server.log"
+      f=$((f + 1))
+    done
+  done
+  echo "Server logs, one folder per month." > "$b/logs/README.txt"
+}
+lesson_13_task() {
+  echo "Time to combine what you learned. ${c_bold}boss/logs${c_reset} holds server logs in subfolders."
+  echo "Each line: date time LEVEL user message"
+  echo
+  echo "${c_bold}Task:${c_reset}"
+  echo "  1. find the ${c_bold}3 users${c_reset} with the ${c_bold}most ERROR lines${c_reset} across ALL .log files and write"
+  echo "     them, most errors first, into ${c_bold}boss/report.txt${c_reset}. One user per line, with"
+  echo "     the count in front, the way 'uniq -c' prints it (e.g. '42 zoe')"
+  echo "  2. make the report ${c_bold}read-only${c_reset} for everybody (mode 444), so nobody changes it by accident"
+}
+lesson_13_hint() {
+  echo "Build the pipe step by step: find (or a */*.log wildcard) → cat → grep → cut -d' ' -f4"
+  echo "→ sort → uniq -c → sort -rn → head. Look at the output after every step."
+}
+lesson_13_solution() {
+  cat <<'EOF'
+cat boss/logs/*/*.log | grep ERROR | cut -d' ' -f4 | sort | uniq -c | sort -rn | head -n 3 > boss/report.txt
+chmod 444 boss/report.txt
+EOF
+}
+lesson_13_check() {
+  local f="$SANDBOX/boss/report.txt"
+  [ -f "$f" ] && [ "$(stat -c %a "$f")" = "444" ] &&
+    [ "$(__tut_squeeze < "$f")" = "$(__tut_l13_expected)" ]
+}
+
 # =============================================================================
 # ENGINE: runs inside the learner's interactive shell
 # =============================================================================
