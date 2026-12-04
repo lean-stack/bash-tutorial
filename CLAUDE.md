@@ -72,20 +72,28 @@ Rules:
 ## Curriculum (status)
 
 1. ✅ navigation: `pwd`, `ls`, `cd`
-2. ✅ files: `mkdir`, `echo >`, `>>`
-3. ✅ pipes: `grep`, `wc`, `|`, `>`
-4. ✅ reading files: `cat`, `head`, `tail`, `less`
-5. ✅ copy/move/delete: `cp`, `mv`, `rm`, `rmdir`
-6. ✅ wildcards and globbing: `*`, `?`, `[...]`, brace expansion
-7. ✅ more filters: `sort`, `uniq`, `cut`, `tr`
-8. ✅ `find` and `xargs`
-9. ✅ permissions: `ls -l`, `chmod`, executable files
-10. ✅ variables, quoting, `$(...)`
-11. ✅ processes: `ps`, `&`, `jobs`, `kill`
-12. ✅ first script: shebang, `$1`, `if`, `for`, `chmod +x`
-13. ✅ boss level: a task that combines several topics
+2. ✅ paths: `..`, relative and absolute paths
+3. ✅ folders: `mkdir`
+4. ✅ writing: `echo >`, `cat`
+5. ✅ appending: `>>`
+6. ✅ reading files: `cat`, `head`, `tail`, `less`
+7. ✅ searching: `grep`, `grep > file`
+8. ✅ pipes: `wc -l`, `|`
+9. ✅ copying: `cp`, `mv` (move and rename)
+10. ✅ deleting: `rm`, `rmdir`, `rm -r`
+11. ✅ wildcards and globbing: `*`, `?`, `[...]`, brace expansion
+12. ✅ more filters: `sort`, `uniq`, `cut`, `tr`
+13. ✅ `find` and `xargs`
+14. ✅ permissions: `ls -l`, `chmod`, executable files
+15. ✅ processes: `ps`, `&`, `jobs`, `kill`
+16. ✅ variables, quoting, `$(...)`
+17. ✅ loops: `for`
+18. ✅ conditions: exit status, `$?`, `grep -q`, `if`, `&&`
+19. ✅ first script: shebang, `$1`, `if`, `for`, `chmod +x`
+20. ✅ boss level: a task that combines several topics
 
-Update the status here when a lesson is added.
+Update the status here when a lesson is added. Each lesson may only use commands taught in earlier lessons.
+To insert a lesson in the middle, renumber all later lessons (functions and banners) so there are no gaps.
 
 ## Workflow and verification
 

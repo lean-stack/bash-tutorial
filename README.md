@@ -39,12 +39,12 @@ Checks are **state-based** (they inspect files and the current directory, not th
 Add six functions with the next number (no gaps). They're discovered automatically:
 
 ```bash
-lesson_5_name()     { echo "copying"; }   # one lowercase word, shown in the prompt
-lesson_5_setup()    { ...create files; make sure the check FAILS initially... }
-lesson_5_task()     { echo "Task: ..."; }
-lesson_5_hint()     { echo "..."; }
-lesson_5_solution() { echo "cp a.txt b.txt"; }   # runs from the sandbox root
-lesson_5_check()    { [ some condition ]; }      # return 0 = solved
+lesson_21_name()     { echo "archives"; }  # one lowercase word, shown in the prompt
+lesson_21_setup()    { ...create files; make sure the check FAILS initially... }
+lesson_21_task()     { echo "Task: ..."; }
+lesson_21_hint()     { echo "..."; }
+lesson_21_solution() { echo "tar czf a.tgz notes"; }   # runs from the sandbox root
+lesson_21_check()    { [ some condition ]; }      # return 0 = solved
 ```
 
 Rules of thumb:
