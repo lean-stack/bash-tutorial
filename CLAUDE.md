@@ -15,7 +15,9 @@ teaching beginners.
 |---------------|--------------------------------------------------------------------|
 | `tutorial.sh` | The whole product: lessons + engine + launcher, in one file        |
 | `test.sh`     | Automated test for all lessons (setup → check fails → solution → check passes) |
-| `README.md`   | User-facing docs (run, commands, adding lessons)                   |
+| `README.md`   | For learners and teachers: download, run, commands, lesson list    |
+| `CONTRIBUTING.md` | For contributors: architecture, lesson contract, testing       |
+| `LICENSE`     | MIT license                                                        |
 | `CLAUDE.md`   | This file                                                          |
 
 ## Hard constraints
@@ -120,4 +122,5 @@ Finally, tell the user to try new lessons in a real terminal: `bash tutorial.sh`
 
 - 2-space indentation; one section-comment banner per lesson (`# ---- Lesson N: topic ----`).
 - Use the color variables (`$c_bold`, `$c_cyan`, …) and keep output compact.
-- Keep the README in sync when learner commands or the lesson contract change.
+- Keep the docs in sync: `README.md` when learner commands or the lesson list change,
+  `CONTRIBUTING.md` when the lesson contract, rules or test workflow change.
